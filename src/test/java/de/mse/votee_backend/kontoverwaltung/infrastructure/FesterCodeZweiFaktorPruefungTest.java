@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
 import de.mse.votee_backend.kontoverwaltung.application.ZweiFaktorPruefung;
 import de.mse.votee_backend.kontoverwaltung.domain.model.EinmalCode;
 

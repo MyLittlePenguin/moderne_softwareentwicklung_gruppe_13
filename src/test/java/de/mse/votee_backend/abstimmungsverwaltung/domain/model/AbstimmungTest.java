@@ -24,11 +24,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 /**
  * Tests für das Erstellen einer Abstimmung (Aggregate Root, Event "Abstimmung
  * erstellt").
- *
+ * <p>
  * Grundlage: LLM-Vorschlag (Claude Opus 5.5, 16.11.2026), kritisch geprüft und
  * angepasst,
  * siehe doc/4_Uebung.md, Abschnitt 2.
- *
+ * <p>
  * Wichtig für TDD: Value Objects, die bei ungültigen Werten evtl. schon im
  * eigenen
  * Konstruktor eine Exception werfen, werden IMMER innerhalb des
@@ -201,7 +201,7 @@ class AbstimmungTest {
 
         @ParameterizedTest(name = "Titel = \"{0}\"")
         @NullAndEmptySource
-        @ValueSource(strings = { "   ", "\t", "\n" })
+        @ValueSource(strings = {"   ", "\t", "\n"})
         @DisplayName("Regel 2: Titel ist leer oder besteht nur aus Leerraum")
         void titelIstLeer(String titel) {
             assertThrows(IllegalArgumentException.class, () -> erstelleMitTitel(titel));
@@ -260,7 +260,7 @@ class AbstimmungTest {
 
         @ParameterizedTest(name = "Optionstext = \"{0}\"")
         @NullAndEmptySource
-        @ValueSource(strings = { "   " })
+        @ValueSource(strings = {"   "})
         @DisplayName("Regel 5: Text einer Option ist leer")
         void optionstextIstLeer(String text) {
             assertThrows(IllegalArgumentException.class,
@@ -282,7 +282,7 @@ class AbstimmungTest {
     class Annahmen {
 
         @ParameterizedTest(name = "Beschreibung = \"{0}\" gilt als 'keine Beschreibung'")
-        @ValueSource(strings = { "", "   " })
+        @ValueSource(strings = {"", "   "})
         @DisplayName("Leere Beschreibung wird wie fehlende Beschreibung behandelt (leerer Text)")
         void leereBeschreibungGiltAlsFehlend(String beschreibung) {
             Abstimmung abstimmung = erstelleMitBeschreibung(beschreibung);
@@ -319,7 +319,7 @@ class AbstimmungTest {
         }
 
         @ParameterizedTest(name = "\"Ja\" und \"{0}\" gelten als doppelt")
-        @ValueSource(strings = { "ja", " Ja", "Ja ", "JA" })
+        @ValueSource(strings = {"ja", " Ja", "Ja ", "JA"})
         @DisplayName("Duplikate werden ohne Groß-/Kleinschreibung und Rand-Leerzeichen erkannt")
         void duplikateWerdenNormalisiertErkannt(String variante) {
             assertThrows(IllegalArgumentException.class,

@@ -1,26 +1,35 @@
 # 5.1 LLM-Prompt und Antwort
 
-**LLM:** ChatGPT GPT-6 Medium, 18.11.2026, neuer Chat ohne Vorwissen. Eingefügt: Abstimmung.java, Abstimmungszeitraum.java, Titel.java (Stand main e53be0c).
+**LLM:** ChatGPT GPT-6 Medium, 18.11.2026, neuer Chat ohne Vorwissen. Eingefügt: Abstimmung.java,
+Abstimmungszeitraum.java, Titel.java (Stand main e53be0c).
 
 ## Prompt
 
 ---
 
-Du bist ein erfahrener Java-Reviewer. Ich analysiere die Codequalität meines Projekts mit Metriken und möchte von dir **Optimierungs- und Vereinfachungsvorschläge**, die sich aus diesen Metriken ableiten. Ändere den Code noch nicht vollständig, sondern schlage gezielte Maßnahmen vor.
+Du bist ein erfahrener Java-Reviewer. Ich analysiere die Codequalität meines Projekts mit Metriken und möchte von dir
+**Optimierungs- und Vereinfachungsvorschläge**, die sich aus diesen Metriken ableiten. Ändere den Code noch nicht
+vollständig, sondern schlage gezielte Maßnahmen vor.
 
-**Projekt:** eVote „votee“, Online-Abstimmungssystem. Java 27, Domain-Driven Design, Domänenschicht ohne Framework. Bounded Context „Abstimmungsverwaltung“, Aggregate Root `Abstimmung`, Value Objects als Java records.
+**Projekt:** eVote „votee“, Online-Abstimmungssystem. Java 27, Domain-Driven Design, Domänenschicht ohne Framework.
+Bounded Context „Abstimmungsverwaltung“, Aggregate Root `Abstimmung`, Value Objects als Java records.
 
 **Metriken (SonarQube Community, 18.11.2026):**
 
-- Gesamt: 464 Lines of Code, 11 Klassen, 43 Methoden, Kommentaranteil 16,7 %, Cyclomatic Complexity 83, Cognitive Complexity 43.
-- Cyclomatic Complexity pro Datei: `Abstimmung.java` 35, `Abstimmungszeitraum.java` 11, `Titel.java` 11, `AbstimmungEingabeValidator.java` 5, alle anderen ≤ 4.
-- `Abstimmung.java`: 136 LOC, 21 der 43 Methoden; Konstruktor und zwei überladene Factory-Methoden `erstelle(...)` mit je **6 Parametern** (alle anderen Methoden im Projekt ≤ 2 Parameter).
+- Gesamt: 464 Lines of Code, 11 Klassen, 43 Methoden, Kommentaranteil 16,7 %, Cyclomatic Complexity 83, Cognitive
+  Complexity 43.
+- Cyclomatic Complexity pro Datei: `Abstimmung.java` 35, `Abstimmungszeitraum.java` 11, `Titel.java` 11,
+  `AbstimmungEingabeValidator.java` 5, alle anderen ≤ 4.
+- `Abstimmung.java`: 136 LOC, 21 der 43 Methoden; Konstruktor und zwei überladene Factory-Methoden `erstelle(...)` mit
+  je **6 Parametern** (alle anderen Methoden im Projekt ≤ 2 Parameter).
 
 **Fragen:**
 
 1. Welche Stellen sind laut diesen Metriken am auffälligsten, und warum?
-2. Schlage für jede auffällige Stelle konkrete Optimierungen oder Vereinfachungen vor (z. B. Methoden modularisieren, Parameter bündeln, Duplikate zusammenführen). Zeige kurze Code-Skizzen.
-3. Bewerte jeden Vorschlag: Nutzen, Risiko, Aufwand, und ob er zu DDD passt (Fachregeln bleiben in der Aggregate Root bzw. im Value Object).
+2. Schlage für jede auffällige Stelle konkrete Optimierungen oder Vereinfachungen vor (z. B. Methoden modularisieren,
+   Parameter bündeln, Duplikate zusammenführen). Zeige kurze Code-Skizzen.
+3. Bewerte jeden Vorschlag: Nutzen, Risiko, Aufwand, und ob er zu DDD passt (Fachregeln bleiben in der Aggregate Root
+   bzw. im Value Object).
 4. Welche Werte sind für ein Projekt dieser Größe **unproblematisch** und brauchen keine Änderung?
 
 **Code:**

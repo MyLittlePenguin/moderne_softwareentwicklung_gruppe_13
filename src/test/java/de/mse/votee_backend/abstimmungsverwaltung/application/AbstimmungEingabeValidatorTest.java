@@ -9,7 +9,6 @@ import java.text.Normalizer;
 import java.time.LocalDateTime;
 
 import de.mse.votee_backend.abstimmungsverwaltung.domain.model.AbstimmungsregelVerletztException;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -19,7 +18,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Tests für die Formular-Eingabevalidierung (vor der Umwandlung in Domänenobjekte).
- *
+ * <p>
  * Grundlage: LLM-Vorschlag (Claude Opus 5.5, 16.11.2026), kritisch geprüft und angepasst,
  * siehe doc/4_Uebung.md, Abschnitt 2. Titelregel nach Team-Entscheidung gelockert:
  * alle Buchstaben (auch é, ñ), Ziffern 0-9, Leerzeichen und - , . ? ! : ( ) ' " / % €.

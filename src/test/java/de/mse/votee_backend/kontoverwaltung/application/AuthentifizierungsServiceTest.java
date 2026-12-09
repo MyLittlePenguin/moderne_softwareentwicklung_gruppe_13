@@ -10,7 +10,6 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
 import de.mse.votee_backend.abstimmungsverwaltung.application.BerechtigungsPruefung;
 import de.mse.votee_backend.abstimmungsverwaltung.domain.model.NutzerId;
 import de.mse.votee_backend.kontoverwaltung.domain.model.NutzerKonto;

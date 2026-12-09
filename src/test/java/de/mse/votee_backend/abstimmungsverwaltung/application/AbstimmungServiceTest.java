@@ -17,12 +17,10 @@ import java.util.UUID;
 import io.helidon.config.Config;
 import io.helidon.config.ConfigSources;
 import io.helidon.dbclient.DbClient;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
 import de.mse.votee_backend.abstimmungsverwaltung.domain.model.AbstimmOption;
 import de.mse.votee_backend.abstimmungsverwaltung.domain.model.Abstimmung;
 import de.mse.votee_backend.abstimmungsverwaltung.domain.model.AbstimmungId;

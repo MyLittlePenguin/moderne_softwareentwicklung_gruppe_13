@@ -31,8 +31,8 @@
 
 - **Einheitliche Namen** in der Vergangenheitsform, je einem Context zugeordnet:
 
-  | Context               | Events                                   |
-  | --------------------- | ---------------------------------------- |
+  | Context               | Events                                      |
+  |-----------------------|---------------------------------------------|
   | Kontoverwaltung       | `BuergerRegistriert`, `ZweiFaktorAktiviert` |
   | Abstimmungsverwaltung | `AbstimmungErstellt`, `AbstimmungBeendet`   |
   | Stimmabgabe           | `StimmeAbgegeben`                           |
@@ -94,7 +94,7 @@ JUnit-5-Testklassen, aber keine Implementierung.
 **Testsuite** (`src/test/java/de/mse/votee_backend/abstimmungsverwaltung/`):
 
 | Testklasse                                   | Inhalt                                                  | Testaufrufe |
-| -------------------------------------------- | ------------------------------------------------------- | ----------- |
+|----------------------------------------------|---------------------------------------------------------|-------------|
 | `domain/model/AbstimmungTest`                | Happy Path, Grenzfälle, Negativtests je Regel, Annahmen | 31          |
 | `domain/model/AbstimmungszeitraumTest`       | Ende nach Beginn, fehlende Werte                        | 3           |
 | `domain/model/NutzerIdTest`                  | Wert gesetzt / leer                                     | 4           |
@@ -116,8 +116,8 @@ hilfreich war der Test mit nachgestelltem Zeilenumbruch, der einen echten Fehler
 mit `find()` statt `matches()` geprüft wird. Die Aussage des LLM, alle 120 Tests seien grün, war nicht
 nachprüfbar, weil es eine eigene, nicht gelieferte Implementierung und einen JUnit-Ersatz verwendet hatte;
 wir haben die Tests deshalb selbst mit JUnit 5 ausgeführt. Angepasst haben wir die Paketnamen an unsere
-Struktur, den Getter-Stil (`getTitel()` wie in der Musterlösung zu Übung 3) und die Lage des Validators
-(`application`). Die vom LLM ohne Auftrag eingeführte Schnittstelle `domainEvents()` haben wir
+Struktur, den Getter-Stil (`getTitel()` wie in der Musterlösung zu Übung 3) und die Lage des Validators (`application`).
+Die vom LLM ohne Auftrag eingeführte Schnittstelle `domainEvents()` haben wir
 entfernt, bis die Domain Events aus Aufgabe 1 abgestimmt sind; redundante Tests wie `genauZweiOptionenSindErlaubt`
 (prüfte dasselbe wie der Happy Path mit Ja/Nein) haben wir gestrichen und
 Tests für `NutzerId` und `Abstimmungszeitraum` in eigene Klassen verschoben. Ergänzt haben wir Tests zu drei

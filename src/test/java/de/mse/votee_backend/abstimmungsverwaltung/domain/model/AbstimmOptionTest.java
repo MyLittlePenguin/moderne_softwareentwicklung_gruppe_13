@@ -16,7 +16,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class AbstimmOptionTest {
 
     @ParameterizedTest(name = "\"{0}\" wird zu \"ja\"")
-    @ValueSource(strings = { "Ja", "ja", "JA", " Ja", "Ja " })
+    @ValueSource(strings = {"Ja", "ja", "JA", " Ja", "Ja "})
     @DisplayName("Normalisierter Text ignoriert Groß-/Kleinschreibung und Rand-Leerzeichen")
     void normalisierterTextIgnoriertSchreibweise(String text) {
         assertEquals("ja", new AbstimmOption(text).normalisierterText());

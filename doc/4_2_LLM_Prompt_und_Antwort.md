@@ -6,41 +6,59 @@
 
 Du hilfst mir bei Test-Driven Development (TDD) in Java. Schreibe **nur Testfälle, keine Implementierung**.
 
-**Projekt:** eVote „votee“, ein Online-Abstimmungssystem für Bürgerbefragungen. Java 27, JUnit 5, Domänenschicht ohne Framework (Domain-Driven Design).
+**Projekt:** eVote „votee“, ein Online-Abstimmungssystem für Bürgerbefragungen. Java 27, JUnit 5, Domänenschicht ohne
+Framework (Domain-Driven Design).
 
-**Zu testende Funktionalität:** Eine Verwaltungsangestellte (VA) erstellt eine Abstimmung (Bounded Context „Abstimmungsverwaltung“, Event „Abstimmung erstellt“).
+**Zu testende Funktionalität:** Eine Verwaltungsangestellte (VA) erstellt eine Abstimmung (Bounded Context
+„Abstimmungsverwaltung“, Event „Abstimmung erstellt“).
 
 **Domänenlogik:**
+
 - `Abstimmung` ist Aggregate Root. Factory-Methode:
   `Abstimmung.erstelle(NutzerId erstelltVon, String titel, String beschreibung, Abstimmungszeitraum zeitraum, List<AbstimmOption> optionen)`
-- `Abstimmungszeitraum` ist ein Value Object (Java record) mit `LocalDateTime beginn` und `LocalDateTime ende`. Die Frist der Abstimmung ist `ende`.
+- `Abstimmungszeitraum` ist ein Value Object (Java record) mit `LocalDateTime beginn` und `LocalDateTime ende`. Die
+  Frist der Abstimmung ist `ende`.
 - `AbstimmOption` ist ein Value Object (record) mit `String text`.
 - `NutzerId` ist ein Value Object (record) mit `String wert`.
 - Bei Regelverletzung wird eine `IllegalArgumentException` geworfen.
 
 **Fachregeln (Invarianten):**
+
 1. Ersteller (NutzerId) ist gesetzt.
 2. Titel ist nicht leer.
 3. Beschreibung ist optional.
 4. Das Ende des Zeitraums liegt nach dem Beginn.
-5. Eine Abstimmung hat mindestens zwei Optionen; keine Option darf doppelt vorkommen; der Text einer Option ist nicht leer.
+5. Eine Abstimmung hat mindestens zwei Optionen; keine Option darf doppelt vorkommen; der Text einer Option ist nicht
+   leer.
 
-**Eingabevalidierung per Regular Expression** (Benutzereingaben kommen als String aus einem Formular, bevor daraus Domänenobjekte werden), Klasse `AbstimmungEingabeValidator`:
-- `istGueltigerTitel(String)`: 3 bis 100 Zeichen, Buchstaben (inkl. Umlaute und ß), Ziffern, Leerzeichen und die Satzzeichen `- , . ? ! :`
+**Eingabevalidierung per Regular Expression** (Benutzereingaben kommen als String aus einem Formular, bevor daraus
+Domänenobjekte werden), Klasse `AbstimmungEingabeValidator`:
+
+- `istGueltigerTitel(String)`: 3 bis 100 Zeichen, Buchstaben (inkl. Umlaute und ß), Ziffern, Leerzeichen und die
+  Satzzeichen `- , . ? ! :`
 - `istGueltigesDatum(String)`: Format `dd.MM.yyyy HH:mm`, z. B. `01.12.2026 08:00`
 
 **Deine Aufgaben:**
-1. Schlage Testfälle vor, gegliedert in **Happy-Path-Tests**, **Edge Cases (Grenzfälle)** und **Negativtests (ungültige Eingaben)**. Je Testfall: Name, Eingabe, erwartetes Ergebnis, kurze Begründung.
+
+1. Schlage Testfälle vor, gegliedert in **Happy-Path-Tests**, **Edge Cases (Grenzfälle)** und **Negativtests (ungültige
+   Eingaben)**. Je Testfall: Name, Eingabe, erwartetes Ergebnis, kurze Begründung.
 2. Generiere die Regular Expressions für `istGueltigerTitel` und `istGueltigesDatum` und erkläre jeden Teil.
-3. Schreibe die JUnit-5-Testklassen `AbstimmungTest` und `AbstimmungEingabeValidatorTest`. Nutze `@ParameterizedTest` dort, wo es passt.
+3. Schreibe die JUnit-5-Testklassen `AbstimmungTest` und `AbstimmungEingabeValidatorTest`. Nutze `@ParameterizedTest`
+   dort, wo es passt.
 
 ## Antwort des LLM (unverändert übernommen, Tabellen zur Lesbarkeit formatiert)
 
-Ich schreibe die Testfälle, die Regex und beide JUnit-Testklassen. Danach prüfe ich, ob die Tests kompilieren und ob die Regex wirklich so trennt, wie die Tests es erwarten. Dafür nutze ich eine Wegwerf-Implementierung, die du nicht bekommst.
+Ich schreibe die Testfälle, die Regex und beide JUnit-Testklassen. Danach prüfe ich, ob die Tests kompilieren und ob die
+Regex wirklich so trennt, wie die Tests es erwarten. Dafür nutze ich eine Wegwerf-Implementierung, die du nicht
+bekommst.
 
-Ich habe zwei Testklassen geschrieben, AbstimmungTest.java und AbstimmungEingabeValidatorTest.java, mit 120 Testaufrufen. Sie decken alle fünf Fachregeln und beide Validierungen ab.
+Ich habe zwei Testklassen geschrieben, AbstimmungTest.java und AbstimmungEingabeValidatorTest.java, mit 120
+Testaufrufen. Sie decken alle fünf Fachregeln und beide Validierungen ab.
 
-Wie geprüft: Maven Central ist in meiner Umgebung gesperrt. Deshalb liefen die Tests mit Java 21 gegen einen selbstgebauten Mini-Ersatz für JUnit und eine Wegwerf-Implementierung, die du nicht bekommst. Alle 120 Aufrufe waren grün. Mit echtem JUnit liefen sie noch nicht, sie verwenden aber nur Standard-API. Du brauchst die Abhängigkeit org.junit.jupiter:junit-jupiter, darin ist @ParameterizedTest schon enthalten.
+Wie geprüft: Maven Central ist in meiner Umgebung gesperrt. Deshalb liefen die Tests mit Java 21 gegen einen
+selbstgebauten Mini-Ersatz für JUnit und eine Wegwerf-Implementierung, die du nicht bekommst. Alle 120 Aufrufe waren
+grün. Mit echtem JUnit liefen sie noch nicht, sie verwenden aber nur Standard-API. Du brauchst die Abhängigkeit
+org.junit.jupiter:junit-jupiter, darin ist @ParameterizedTest schon enthalten.
 
 #### 1. Testfälle
 
@@ -48,72 +66,78 @@ Erwartete Ergebnisse: ✅ = gültig, ❌ = IllegalArgumentException bzw. false.
 
 **Abstimmung.erstelle(...)**
 
-| Art | Testname | Eingabe | Ergebnis | Warum |
-|---|---|---|---|---|
-| Happy Path | erstelltAbstimmungMitAllenAngaben | alles gültig, Optionen Ja/Nein | ✅ alle Werte übernommen | Grundfunktion |
-| Happy Path | fristIstEndeDesZeitraums | Zeitraum 01.12.–15.12. | frist() = Ende | Fachlich so definiert |
-| Happy Path | registriertEreignisAbstimmungErstellt | gültig | genau 1 AbstimmungErstellt | Domain Event (Ereignis, das das Aggregat meldet) |
-| Happy Path | behaeltReihenfolgeDerOptionen | Dafür/Dagegen/Enthaltung | gleiche Reihenfolge | Stimmzettel-Reihenfolge |
-| Grenzfall | beschreibungIstOptional | null | ✅ | Regel 3 |
-| Grenzfall | genauZweiOptionenSindErlaubt | 2 Optionen | ✅ | Untergrenze aus Regel 5 |
-| Grenzfall | vieleOptionenSindErlaubt | 10 Optionen | ✅ | Es gibt keine Obergrenze |
-| Grenzfall | endeEineMinuteNachBeginnIstErlaubt | Ende = Beginn + 1 min | ✅ | gerade noch gültig |
-| Grenzfall | endeGleichBeginnIstNichtErlaubt | Ende = Beginn | ❌ | „nach“ ist strikt größer |
-| Negativ | erstellerFehlt / nutzerIdOhneWert | null, "", "   " | ❌ | Regel 1 |
-| Negativ | titelIstLeer | null, "", "   ", "\t", "\n" | ❌ | Regel 2 |
-| Negativ | zeitraumFehlt, endeVorBeginn, beginnFehlt, endeFehlt | | ❌ | Regel 4 |
-| Negativ | optionslisteFehlt, keineOption, nurEineOption | null, [], [Ja] | ❌ | Regel 5, Mindestanzahl |
-| Negativ | doppelteOption | Ja, Nein, Ja | ❌ | Regel 5, keine Duplikate |
-| Negativ | optionstextIstLeer, optionIstNull | Text leer bzw. null in der Liste | ❌ | Regel 5, Text nicht leer |
+| Art        | Testname                                             | Eingabe                          | Ergebnis                   | Warum                                            |
+|------------|------------------------------------------------------|----------------------------------|----------------------------|--------------------------------------------------|
+| Happy Path | erstelltAbstimmungMitAllenAngaben                    | alles gültig, Optionen Ja/Nein   | ✅ alle Werte übernommen   | Grundfunktion                                    |
+| Happy Path | fristIstEndeDesZeitraums                             | Zeitraum 01.12.–15.12.           | frist() = Ende             | Fachlich so definiert                            |
+| Happy Path | registriertEreignisAbstimmungErstellt                | gültig                           | genau 1 AbstimmungErstellt | Domain Event (Ereignis, das das Aggregat meldet) |
+| Happy Path | behaeltReihenfolgeDerOptionen                        | Dafür/Dagegen/Enthaltung         | gleiche Reihenfolge        | Stimmzettel-Reihenfolge                          |
+| Grenzfall  | beschreibungIstOptional                              | null                             | ✅                         | Regel 3                                          |
+| Grenzfall  | genauZweiOptionenSindErlaubt                         | 2 Optionen                       | ✅                         | Untergrenze aus Regel 5                          |
+| Grenzfall  | vieleOptionenSindErlaubt                             | 10 Optionen                      | ✅                         | Es gibt keine Obergrenze                         |
+| Grenzfall  | endeEineMinuteNachBeginnIstErlaubt                   | Ende = Beginn + 1 min            | ✅                         | gerade noch gültig                               |
+| Grenzfall  | endeGleichBeginnIstNichtErlaubt                      | Ende = Beginn                    | ❌                         | „nach“ ist strikt größer                         |
+| Negativ    | erstellerFehlt / nutzerIdOhneWert                    | null, "", "   "                  | ❌                         | Regel 1                                          |
+| Negativ    | titelIstLeer                                         | null, "", "   ", "\t", "\n"      | ❌                         | Regel 2                                          |
+| Negativ    | zeitraumFehlt, endeVorBeginn, beginnFehlt, endeFehlt |                                  | ❌                         | Regel 4                                          |
+| Negativ    | optionslisteFehlt, keineOption, nurEineOption        | null, [], [Ja]                   | ❌                         | Regel 5, Mindestanzahl                           |
+| Negativ    | doppelteOption                                       | Ja, Nein, Ja                     | ❌                         | Regel 5, keine Duplikate                         |
+| Negativ    | optionstextIstLeer, optionIstNull                    | Text leer bzw. null in der Liste | ❌                         | Regel 5, Text nicht leer                         |
 
-Eine wichtige Technik: Value Objects werden immer innerhalb des assertThrows-Lambdas gebaut, zum Beispiel `() -> erstelleMitZeitraum(new Abstimmungszeitraum(ENDE, BEGINN))`. Dadurch ist der Test grün, egal ob du die Prüfung später in den Record-Konstruktor oder in die Factory schreibst.
+Eine wichtige Technik: Value Objects werden immer innerhalb des assertThrows-Lambdas gebaut, zum Beispiel
+`() -> erstelleMitZeitraum(new Abstimmungszeitraum(ENDE, BEGINN))`. Dadurch ist der Test grün, egal ob du die Prüfung
+später in den Record-Konstruktor oder in die Factory schreibst.
 
 **AbstimmungEingabeValidator**
 
-| Art | Titel-Beispiele | Datum-Beispiele |
-|---|---|---|
-| Happy Path ✅ | Straßenbahn in die Altstadt: Ja oder nein? | 01.12.2026 08:00 |
-| Grenzfall ✅ | Abc (3 Zeichen), "a"×100, "Ä"×100, jedes erlaubte Satzzeichen einzeln | 01.01.2026 00:00, 31.12.2026 23:59, 29.02.2028 (Schaltjahr) |
-| Grenzfall ❌ | Ab (2 Zeichen), "a"×101 | Tag 00/32, Monat 00/13, 24:00, 23:60 |
-| Negativ ❌ | @, ;, &lt;script&gt;, (, €, ', %, _, Tab, \n, é, ñ, kyrillische Buchstaben, arabische Ziffern | 1.12.2026, ISO-Format, / als Trenner, T statt Leerzeichen, mit Sekunden, Leerzeichen am Rand, fünfstelliges Jahr, +2026 |
+| Art           | Titel-Beispiele                                                                               | Datum-Beispiele                                                                                                         |
+|---------------|-----------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
+| Happy Path ✅ | Straßenbahn in die Altstadt: Ja oder nein?                                                    | 01.12.2026 08:00                                                                                                        |
+| Grenzfall ✅  | Abc (3 Zeichen), "a"×100, "Ä"×100, jedes erlaubte Satzzeichen einzeln                         | 01.01.2026 00:00, 31.12.2026 23:59, 29.02.2028 (Schaltjahr)                                                             |
+| Grenzfall ❌  | Ab (2 Zeichen), "a"×101                                                                       | Tag 00/32, Monat 00/13, 24:00, 23:60                                                                                    |
+| Negativ ❌    | @, ;, &lt;script&gt;, (, €, ', %, _, Tab, \n, é, ñ, kyrillische Buchstaben, arabische Ziffern | 1.12.2026, ISO-Format, / als Trenner, T statt Leerzeichen, mit Sekunden, Leerzeichen am Rand, fünfstelliges Jahr, +2026 |
 
 #### 2. Die Regular Expressions
 
 Titel: `^(?=.*[A-Za-zÄÖÜäöüß0-9])[A-Za-zÄÖÜäöüß0-9 ,.?!:-]{3,100}$`
 
-| Teil | Bedeutung |
-|---|---|
-| ^ und $ | Der ganze String muss passen, nicht nur ein Teil davon. |
-| [ … ] | Zeichenklasse: genau ein Zeichen aus dieser Menge. |
-| A-Za-z | Grundbuchstaben. é oder ñ gehören bewusst nicht dazu. |
-| ÄÖÜäöüß | Die Umlaute und ß werden einzeln aufgezählt. |
-| (Leerzeichen) | Nur das echte Leerzeichen. \s würde auch Tab und Zeilenumbruch erlauben. |
-| ,.?!: | In einer Zeichenklasse ist . ein normaler Punkt und kein Platzhalter. |
-| - am Ende | In der Mitte würde es einen Bereich bilden, wie bei a-z. Am Rand ist es ein echter Bindestrich. |
-| {3,100} | Quantor: wie oft die Klasse davor vorkommen darf. |
-| (?=…) | Lookahead: prüft eine Bedingung, ohne Zeichen zu „verbrauchen“. |
+| Teil          | Bedeutung                                                                                       |
+|---------------|-------------------------------------------------------------------------------------------------|
+| ^ und $       | Der ganze String muss passen, nicht nur ein Teil davon.                                         |
+| [ … ]         | Zeichenklasse: genau ein Zeichen aus dieser Menge.                                              |
+| A-Za-z        | Grundbuchstaben. é oder ñ gehören bewusst nicht dazu.                                           |
+| ÄÖÜäöüß       | Die Umlaute und ß werden einzeln aufgezählt.                                                    |
+| (Leerzeichen) | Nur das echte Leerzeichen. \s würde auch Tab und Zeilenumbruch erlauben.                        |
+| ,.?!:         | In einer Zeichenklasse ist . ein normaler Punkt und kein Platzhalter.                           |
+| - am Ende     | In der Mitte würde es einen Bereich bilden, wie bei a-z. Am Rand ist es ein echter Bindestrich. |
+| {3,100}       | Quantor: wie oft die Klasse davor vorkommen darf.                                               |
+| (?=…)         | Lookahead: prüft eine Bedingung, ohne Zeichen zu „verbrauchen“.                                 |
 
 Der Lookahead ist meine Ergänzung. Ohne ihn würden "   " oder "---" als Titel durchgehen.
 
 Datum: `^(0[1-9]|[12][0-9]|3[01])\.(0[1-9]|1[0-2])\.[0-9]{4} ([01][0-9]|2[0-3]):[0-5][0-9]$`
 
-| Teil | Bedeutung | Erlaubt |
-|---|---|---|
+| Teil                       | Bedeutung              | Erlaubt             |
+|----------------------------|------------------------|---------------------|
 | (0[1-9]\|[12][0-9]\|3[01]) | Tag: drei Alternativen | 01–09, 10–29, 30–31 |
-| \\. | Ein echter Punkt | . |
-| (0[1-9]\|1[0-2]) | Monat | 01–12 |
-| [0-9]{4} | Jahr, genau 4 Ziffern | 0000–9999 |
-| (Leerzeichen) | Genau ein Leerzeichen | |
-| ([01][0-9]\|2[0-3]) | Stunde | 00–23 |
-| :[0-5][0-9] | Minute | 00–59 |
+| \\.                        | Ein echter Punkt       | .                   |
+| (0[1-9]\|1[0-2])           | Monat                  | 01–12               |
+| [0-9]{4}                   | Jahr, genau 4 Ziffern  | 0000–9999           |
+| (Leerzeichen)              | Genau ein Leerzeichen  |                     |
+| ([01][0-9]\|2[0-3])        | Stunde                 | 00–23               |
+| :[0-5][0-9]                | Minute                 | 00–59               |
 
 Ich schreibe [0-9] statt \d, denn mit dem Flag UNICODE_CHARACTER_CLASS würde \d auch arabische Ziffern akzeptieren.
 
-Typischer Fehler: Eine Regex kann nicht rechnen. 31.04.2026 und 29.02.2027 passen durch die Schablone. Die Tests verlangen deshalb noch eine zweite Prüfung mit `DateTimeFormatter.ofPattern("dd.MM.uuuu HH:mm").withResolverStyle(ResolverStyle.STRICT)`. Wichtig: uuuu statt yyyy, sonst lehnt Java mit STRICT jedes Datum ab.
+Typischer Fehler: Eine Regex kann nicht rechnen. 31.04.2026 und 29.02.2027 passen durch die Schablone. Die Tests
+verlangen deshalb noch eine zweite Prüfung mit
+`DateTimeFormatter.ofPattern("dd.MM.uuuu HH:mm").withResolverStyle(ResolverStyle.STRICT)`. Wichtig: uuuu statt yyyy,
+sonst lehnt Java mit STRICT jedes Datum ab.
 
 #### 3. Eine Falle, auf die die Tests gestoßen sind
 
-Meine erste Wegwerf-Implementierung prüfte die Liste mit `optionen.contains(null)`. Bei Listen aus `List.of(...)` wirft das eine NullPointerException. Prüfe besser mit `optionen.stream().anyMatch(Objects::isNull)`.
+Meine erste Wegwerf-Implementierung prüfte die Liste mit `optionen.contains(null)`. Bei Listen aus `List.of(...)` wirft
+das eine NullPointerException. Prüfe besser mit `optionen.stream().anyMatch(Objects::isNull)`.
 
 #### 4. Annahmen, die du klären solltest
 
@@ -123,9 +147,11 @@ Meine erste Wegwerf-Implementierung prüfte die Liste mit `optionen.contains(nul
 - Ein Titel nur aus Leer- oder Satzzeichen ist ungültig.
 - Ein Datum, das es im Kalender nicht gibt, ist ungültig.
 
-Die Tests legen außerdem diese Schnittstelle fest: erstelltVon(), titel(), beschreibung(), zeitraum(), optionen(), frist(), domainEvents() und die Event-Klasse AbstimmungErstellt. Der Validator ist eine Instanz im Paket …eingabe.
+Die Tests legen außerdem diese Schnittstelle fest: erstelltVon(), titel(), beschreibung(), zeitraum(), optionen(), frist
+(), domainEvents() und die Event-Klasse AbstimmungErstellt. Der Validator ist eine Instanz im Paket …eingabe.
 
-Noch offen, ohne Test: Darf der Beginn in der Vergangenheit liegen? Ist das große ẞ im Titel erlaubt? Werden Titel getrimmt gespeichert?
+Noch offen, ohne Test: Darf der Beginn in der Vergangenheit liegen? Ist das große ẞ im Titel erlaubt? Werden Titel
+getrimmt gespeichert?
 
 ## Ursprünglich generierte Testklassen (vor unserer Überarbeitung)
 

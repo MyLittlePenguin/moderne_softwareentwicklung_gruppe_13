@@ -15,7 +15,6 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
 import de.mse.votee_backend.kontoverwaltung.domain.model.NutzerKonto;
 import de.mse.votee_backend.kontoverwaltung.domain.model.Rolle;
 

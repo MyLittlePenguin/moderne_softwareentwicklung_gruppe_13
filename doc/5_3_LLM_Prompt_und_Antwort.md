@@ -1,38 +1,52 @@
 # 5.3 LLM-Prompt und Antwort
 
-**LLM:** ChatGPT GPT-6 Medium, 19.11.2026, neuer Chat ohne Vorwissen. Code-Auszüge sind im Prompt enthalten (Stand `abgabe_05`, `64fae10`).
+**LLM:** ChatGPT GPT-6 Medium, 19.11.2026, neuer Chat ohne Vorwissen. Code-Auszüge sind im Prompt enthalten (Stand
+`abgabe_05`, `64fae10`).
 
 ## Prompt
 
 ---
 
-Du hilfst mir, die technische Schuld (Technical Debt) meines Java-Projekts zu bewerten und zu reduzieren. Ich will **Empfehlungen mit Begründung**, keinen komplett neu geschriebenen Code. Kurze Code-Skizzen sind okay.
+Du hilfst mir, die technische Schuld (Technical Debt) meines Java-Projekts zu bewerten und zu reduzieren. Ich will
+**Empfehlungen mit Begründung**, keinen komplett neu geschriebenen Code. Kurze Code-Skizzen sind okay.
 
-**Projekt:** eVote „votee“, Online-Abstimmungssystem, Studienprojekt. Java 27, Helidon SE 27.0.1, Maven, JUnit 5 (194 Tests grün, Coverage 96 % Instructions / 97 % Branches). Domain-Driven Design: `Abstimmung` ist Aggregate Root, Value Objects sind Records, Domäne ohne Framework. Fachliche Fehler werfen `AbstimmungsregelVerletztException` (Unterklasse von `IllegalArgumentException`). `Main`, `PageService`, `Templates` stammen aus dem Helidon-Projekttemplate.
+**Projekt:** eVote „votee“, Online-Abstimmungssystem, Studienprojekt. Java 27, Helidon SE 27.0.1, Maven, JUnit 5 (194
+Tests grün, Coverage 96 % Instructions / 97 % Branches). Domain-Driven Design: `Abstimmung` ist Aggregate Root, Value
+Objects sind Records, Domäne ohne Framework. Fachliche Fehler werfen `AbstimmungsregelVerletztException` (Unterklasse
+von `IllegalArgumentException`). `Main`, `PageService`, `Templates` stammen aus dem Helidon-Projekttemplate.
 
 ## Messergebnisse
 
-**SonarQube Community (Regelwerk „Sonar way“):** 0 Issues, 0,0 % Duplikate, Quality Gate bestanden. Ein früheres Issue (Reliability/High: `assertNotEquals("x", a)` vergleicht verschiedene Typen) ist schon behoben.
+**SonarQube Community (Regelwerk „Sonar way“):** 0 Issues, 0,0 % Duplikate, Quality Gate bestanden. Ein früheres Issue
+(Reliability/High: `assertNotEquals("x", a)` vergleicht verschiedene Typen) ist schon behoben.
 
-**PMD 7.29 (eigenes Regelwerk: bestpractices, errorprone, design; Schwellen: Klassen-CC 30, Methoden-CC 10, max. 6 Parameter):** 8 Meldungen, CPD (Copy-Paste-Detector, min. 30 Tokens): 0 Duplikate.
+**PMD 7.29 (eigenes Regelwerk: bestpractices, errorprone, design; Schwellen: Klassen-CC 30, Methoden-CC 10, max. 6
+Parameter):** 8 Meldungen, CPD (Copy-Paste-Detector, min. 30 Tokens): 0 Duplikate.
 
-| # | Datei | Regel | PMD-Priorität | Meldung |
-| --- | --- | --- | --- | --- |
-| 1 | `Main.java` Z. 24 | SystemPrintln | 2 | Usage of System.out/err |
-| 2 | `PageService.java` Z. 27 | UnusedFormalParameter | 3 | ungenutzter Parameter `request` in `index(ServerRequest, ServerResponse)` (Helidon-Handler-Signatur) |
-| 3 | `Abstimmung.java` Z. 11 | CyclomaticComplexity | 3 | Klasse gesamt 42 (höchste Methode 10) |
-| 4 | `Abstimmung.java` Z. 45 | CyclomaticComplexity | 3 | `erstelle(...)` hat 10 |
-| 5 | `Abstimmung.java` Z. 45 | ExcessiveParameterList | 3 | 6 Parameter |
-| 6 | `Abstimmung.java` Z. 87 | CyclomaticComplexity | 3 | `pruefeOptionen(...)` hat 10 |
-| 7 | `Abstimmung.java` Z. 119 | ExcessiveParameterList | 3 | zweite `erstelle`-Überladung, 6 Parameter |
-| 8 | `AbstimmungsregelVerletztException.java` | MissingSerialVersionUID | 3 | keine `serialVersionUID` |
+| # | Datei                                    | Regel                   | PMD-Priorität | Meldung                                                                                              |
+|---|------------------------------------------|-------------------------|---------------|------------------------------------------------------------------------------------------------------|
+| 1 | `Main.java` Z. 24                        | SystemPrintln           | 2             | Usage of System.out/err                                                                              |
+| 2 | `PageService.java` Z. 27                 | UnusedFormalParameter   | 3             | ungenutzter Parameter `request` in `index(ServerRequest, ServerResponse)` (Helidon-Handler-Signatur) |
+| 3 | `Abstimmung.java` Z. 11                  | CyclomaticComplexity    | 3             | Klasse gesamt 42 (höchste Methode 10)                                                                |
+| 4 | `Abstimmung.java` Z. 45                  | CyclomaticComplexity    | 3             | `erstelle(...)` hat 10                                                                               |
+| 5 | `Abstimmung.java` Z. 45                  | ExcessiveParameterList  | 3             | 6 Parameter                                                                                          |
+| 6 | `Abstimmung.java` Z. 87                  | CyclomaticComplexity    | 3             | `pruefeOptionen(...)` hat 10                                                                         |
+| 7 | `Abstimmung.java` Z. 119                 | ExcessiveParameterList  | 3             | zweite `erstelle`-Überladung, 6 Parameter                                                            |
+| 8 | `AbstimmungsregelVerletztException.java` | MissingSerialVersionUID | 3             | keine `serialVersionUID`                                                                             |
 
-**Veraltete Abhängigkeiten (versions-maven-plugin):** alle direkt gepflegten Abhängigkeiten und Plugins aktuell. Genutzt und veraltet: Helidon 27.0.1 → 27.0.2 (Patch), H2 2.4.240 → 2.5.252 (DB noch ungenutzt), `hamcrest-all` 1.3 (2012, eingestellt; nur in 2 Template-Tests). JUnit 6.2.0-M1 und slf4j 2.1.0-alpha1 sind Vorabversionen. `maven-site-plugin` ohne Version, keine Mindest-Maven-Version (kein `maven-enforcer-plugin`).
+**Veraltete Abhängigkeiten (versions-maven-plugin):** alle direkt gepflegten Abhängigkeiten und Plugins aktuell. Genutzt
+und veraltet: Helidon 27.0.1 → 27.0.2 (Patch), H2 2.4.240 → 2.5.252 (DB noch ungenutzt), `hamcrest-all` 1.3 (2012,
+eingestellt; nur in 2 Template-Tests). JUnit 6.2.0-M1 und slf4j 2.1.0-alpha1 sind Vorabversionen. `maven-site-plugin`
+ohne Version, keine Mindest-Maven-Version (kein `maven-enforcer-plugin`).
 
 **Eigene Beobachtungen aus der Metrik-Analyse (von keinem Tool gemeldet):**
-- A: `Abstimmungszeitraum` prüft in drei Methoden identisch `zeitpunkt == null` und wirft dort `IllegalArgumentException`, der Konstruktor dagegen `AbstimmungsregelVerletztException` (uneinheitlich).
-- B: `Abstimmung` hat zwei `erstelle`-Überladungen (`Titel` und `String`) sowie zwei Getter `getTitel()` (String) und `getTitelObjekt()` (Titel).
-- C: `AbstimmungEingabeValidator.istGueltigerTitel` nutzt eine Exception als Kontrollfluss (`try { new Titel(t); return true; } catch (IllegalArgumentException e) { return false; }`).
+
+- A: `Abstimmungszeitraum` prüft in drei Methoden identisch `zeitpunkt == null` und wirft dort
+  `IllegalArgumentException`, der Konstruktor dagegen `AbstimmungsregelVerletztException` (uneinheitlich).
+- B: `Abstimmung` hat zwei `erstelle`-Überladungen (`Titel` und `String`) sowie zwei Getter `getTitel()` (String) und
+  `getTitelObjekt()` (Titel).
+- C: `AbstimmungEingabeValidator.istGueltigerTitel` nutzt eine Exception als Kontrollfluss
+  (`try { new Titel(t); return true; } catch (IllegalArgumentException e) { return false; }`).
 
 ## Code (Auszüge)
 
@@ -52,7 +66,8 @@ public static Abstimmung erstelle(AbstimmungId id, NutzerId erstelltVon, Titel t
 
 private static List<AbstimmOption> pruefeOptionen(List<AbstimmOption> optionen) {
     if (optionen == null) throw new AbstimmungsregelVerletztException("Optionsliste darf nicht null sein.");
-    if (optionen.size() < 2) throw new AbstimmungsregelVerletztException("Eine Abstimmung muss mindestens zwei Optionen haben.");
+    if (optionen.size() < 2)
+        throw new AbstimmungsregelVerletztException("Eine Abstimmung muss mindestens zwei Optionen haben.");
     // Bewusst Schleife statt Stream: bricht beim ersten Duplikat ab und nennt es in der Meldung
     Set<String> normalisierteTexte = new HashSet<>();
     for (AbstimmOption option : optionen) {
@@ -81,14 +96,17 @@ public record Abstimmungszeitraum(LocalDateTime beginn, LocalDateTime ende) {
         if (ende == null) throw new AbstimmungsregelVerletztException("Ende darf nicht null sein.");
         if (!ende.isAfter(beginn)) throw new AbstimmungsregelVerletztException("Das Ende muss nach dem Beginn liegen.");
     }
+
     public boolean enthaelt(LocalDateTime zeitpunkt) {
         if (zeitpunkt == null) throw new IllegalArgumentException("Zeitpunkt darf nicht null sein.");
         return !zeitpunkt.isBefore(beginn) && !zeitpunkt.isAfter(ende);
     }
+
     public boolean istVorbei(LocalDateTime zeitpunkt) {
         if (zeitpunkt == null) throw new IllegalArgumentException("Zeitpunkt darf nicht null sein.");
         return zeitpunkt.isAfter(ende);
     }
+
     public boolean istInZukunft(LocalDateTime zeitpunkt) {
         if (zeitpunkt == null) throw new IllegalArgumentException("Zeitpunkt darf nicht null sein.");
         return zeitpunkt.isBefore(beginn);
@@ -98,7 +116,7 @@ public record Abstimmungszeitraum(LocalDateTime beginn, LocalDateTime ende) {
 
 ```java
 // Main.java, Z. 24
-System.out.println("Votee backend runs at http://localhost:" + server.port() + "/");
+System.out.println("Votee backend runs at http://localhost:"+server.port() +"/");
 
 // PageService.java (Helidon-Handler)
 private void index(ServerRequest request, ServerResponse response) {
@@ -109,17 +127,25 @@ private void index(ServerRequest request, ServerResponse response) {
 
 // AbstimmungsregelVerletztException.java
 public class AbstimmungsregelVerletztException extends IllegalArgumentException {
-    public AbstimmungsregelVerletztException(String meldung) { super(meldung); }
+    public AbstimmungsregelVerletztException(String meldung) {
+        super(meldung);
+    }
 }
 ```
 
 ## Fragen
 
-1. **Schweregrad:** Ordne jeden Befund (PMD 1–8, Abhängigkeiten, Beobachtungen A–C) einer Stufe **Hoch / Mittel / Niedrig / kein Handlungsbedarf** zu. Begründe kurz, ob es sich um echte Schuld oder um einen Fehlalarm des Tools handelt.
-2. **Maßnahmen:** Nenne zu jedem Befund mit Handlungsbedarf eine konkrete Maßnahme mit geschätztem Aufwand (Minuten) und Risiko für bestehende Tests.
+1. **Schweregrad:** Ordne jeden Befund (PMD 1–8, Abhängigkeiten, Beobachtungen A–C) einer Stufe **Hoch / Mittel /
+   Niedrig / kein Handlungsbedarf** zu. Begründe kurz, ob es sich um echte Schuld oder um einen Fehlalarm des Tools
+   handelt.
+2. **Maßnahmen:** Nenne zu jedem Befund mit Handlungsbedarf eine konkrete Maßnahme mit geschätztem Aufwand (Minuten) und
+   Risiko für bestehende Tests.
 3. **Priorisierung:** Welche 3 Maßnahmen würdest du zuerst umsetzen und warum?
-4. **Komplexität von `Abstimmung`:** Ist die zyklomatische Komplexität von `erstelle` und `pruefeOptionen` (je 10) für eine Factory mit Invariantenprüfung ein Problem? Wäre ein Parameter-Objekt oder Builder gegen die 6 Parameter in einem DDD-Aggregate sinnvoll oder Overengineering?
-5. **Grenzen der Tools:** Warum melden SonarQube (0 Issues) und PMD (8 Meldungen) so unterschiedlich viel? Was sagt das über Technical-Debt-Kennzahlen aus?
+4. **Komplexität von `Abstimmung`:** Ist die zyklomatische Komplexität von `erstelle` und `pruefeOptionen` (je 10) für
+   eine Factory mit Invariantenprüfung ein Problem? Wäre ein Parameter-Objekt oder Builder gegen die 6 Parameter in
+   einem DDD-Aggregate sinnvoll oder Overengineering?
+5. **Grenzen der Tools:** Warum melden SonarQube (0 Issues) und PMD (8 Meldungen) so unterschiedlich viel? Was sagt das
+   über Technical-Debt-Kennzahlen aus?
 
 ## Antwort (vollständig, unverändert)
 
@@ -1005,4 +1031,3 @@ Codequalität lässt sich nicht allein aus der Anzahl der Tool-Meldungen oder de
 
 Genau diese Unterscheidung zwischen gemessener Auffälligkeit und begründetem Handlungsbedarf macht deine Technical-Debt-Bewertung nachvollziehbar.
 ~~~
-

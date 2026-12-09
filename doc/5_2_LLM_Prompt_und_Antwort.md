@@ -1,26 +1,37 @@
 # 5.2 LLM-Prompt und Antwort
 
-**LLM:** ChatGPT GPT-6 Medium, 18.11.2026, neuer Chat ohne Vorwissen. Eingefügt: Abstimmung.java, Titel.java (Stand main e53be0c).
+**LLM:** ChatGPT GPT-6 Medium, 18.11.2026, neuer Chat ohne Vorwissen. Eingefügt: Abstimmung.java, Titel.java (Stand main
+e53be0c).
 
 ## Prompt
 
 ---
 
-Du hilfst mir, die Testabdeckung meines Java-Projekts gezielt zu verbessern. Schreibe **Testideen und Edge Cases** mit kurzen JUnit-5-Skizzen. Ändere den Produktionscode nicht.
+Du hilfst mir, die Testabdeckung meines Java-Projekts gezielt zu verbessern. Schreibe **Testideen und Edge Cases** mit
+kurzen JUnit-5-Skizzen. Ändere den Produktionscode nicht.
 
-**Projekt:** eVote „votee“, Online-Abstimmungssystem. Java 27, JUnit 5, Domain-Driven Design, Domänenschicht ohne Framework. `Abstimmung` ist Aggregate Root, `Titel` ein Value Object (record). Fachliche Fehler werfen `AbstimmungsregelVerletztException` (Unterklasse von `IllegalArgumentException`).
+**Projekt:** eVote „votee“, Online-Abstimmungssystem. Java 27, JUnit 5, Domain-Driven Design, Domänenschicht ohne
+Framework. `Abstimmung` ist Aggregate Root, `Titel` ein Value Object (record). Fachliche Fehler werfen
+`AbstimmungsregelVerletztException` (Unterklasse von `IllegalArgumentException`).
 
-**Coverage (JaCoCo 0.8.16, 190 Tests):** gesamt 94 % Instructions, 95 % Branches. Im Paket `domain.model` fehlen nur noch:
-1. `Abstimmung.erstelle(AbstimmungId, NutzerId, Titel, String, Abstimmungszeitraum, List)`: Zweig `titel == null` nie wahr (alle bisherigen Tests nutzen die `String`-Überladung).
+**Coverage (JaCoCo 0.8.16, 190 Tests):** gesamt 94 % Instructions, 95 % Branches. Im Paket `domain.model` fehlen nur
+noch:
+
+1. `Abstimmung.erstelle(AbstimmungId, NutzerId, Titel, String, Abstimmungszeitraum, List)`: Zweig `titel == null` nie
+   wahr (alle bisherigen Tests nutzen die `String`-Überladung).
 2. `Abstimmung.getTitelObjekt()`: nie aufgerufen.
-3. `Abstimmung.equals(Object)`: Zweig „`o` ist keine `Abstimmung`“ nie ausgeführt, obwohl ein Test `assertNotEquals(null, a)` und `assertNotEquals("keine Abstimmung", a)` enthält.
+3. `Abstimmung.equals(Object)`: Zweig „`o` ist keine `Abstimmung`“ nie ausgeführt, obwohl ein Test
+   `assertNotEquals(null, a)` und `assertNotEquals("keine Abstimmung", a)` enthält.
 4. `Titel.stripSpaces(String)`: 2 von 8 Zweigen fehlen (`start < str.length()` falsch, `end > start` falsch).
 
 **Fragen:**
+
 1. Welche Tests schließen die Lücken 1–3? Zeige je eine JUnit-5-Skizze.
 2. Warum wird bei Lücke 3 der Zweig trotz des vorhandenen Tests nicht ausgeführt?
-3. Sind die Zweige bei Lücke 4 über die öffentliche Schnittstelle überhaupt erreichbar? Begründe. Was würdest du stattdessen tun?
-4. Welche **besonders komplexen Methoden** (`Titel`-Konstruktor, `pruefeOptionen`) haben Edge Cases, die zwar abgedeckt aussehen, aber fachlich noch fehlen könnten? Nenne max. 5 konkrete Edge Cases.
+3. Sind die Zweige bei Lücke 4 über die öffentliche Schnittstelle überhaupt erreichbar? Begründe. Was würdest du
+   stattdessen tun?
+4. Welche **besonders komplexen Methoden** (`Titel`-Konstruktor, `pruefeOptionen`) haben Edge Cases, die zwar abgedeckt
+   aussehen, aber fachlich noch fehlen könnten? Nenne max. 5 konkrete Edge Cases.
 5. Ist 100 % Coverage hier ein sinnvolles Ziel? Kurze Begründung.
 
 **Code:**
@@ -313,4 +324,5 @@ Mein Qualitätsziel für „votee“ wäre nicht 100 % Branch Coverage, sondern 
 Die verbleibenden, nachweislich unerreichbaren Zweige in stripSpaces() würde ich bewusst akzeptieren und dokumentieren.
 ```
 
-_Hinweis: Tabellen aus der Chat-Ansicht wurden beim Kopieren als Tab-getrennter Text übernommen und hier als `|`-Spalten dargestellt; der Inhalt ist unverändert._
+_Hinweis: Tabellen aus der Chat-Ansicht wurden beim Kopieren als Tab-getrennter Text übernommen und hier als `|`-Spalten
+dargestellt; der Inhalt ist unverändert._
