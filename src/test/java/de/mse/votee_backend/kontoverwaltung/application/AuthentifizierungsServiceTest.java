@@ -15,6 +15,7 @@ import de.mse.votee_backend.abstimmungsverwaltung.application.BerechtigungsPruef
 import de.mse.votee_backend.abstimmungsverwaltung.domain.model.NutzerId;
 import de.mse.votee_backend.kontoverwaltung.domain.model.NutzerKonto;
 import de.mse.votee_backend.kontoverwaltung.domain.model.Rolle;
+import de.mse.votee_backend.kontoverwaltung.domain.repository.NutzerKontoRepository;
 import de.mse.votee_backend.kontoverwaltung.infrastructure.FesterCodeZweiFaktorPruefung;
 import de.mse.votee_backend.kontoverwaltung.infrastructure.KonfigurierteNutzerKonten;
 import de.mse.votee_backend.kontoverwaltung.infrastructure.KontoBerechtigungsAdapter;

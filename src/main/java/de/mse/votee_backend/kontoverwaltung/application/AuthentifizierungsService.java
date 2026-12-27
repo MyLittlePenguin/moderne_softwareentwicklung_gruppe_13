@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import de.mse.votee_backend.kontoverwaltung.domain.model.EinmalCode;
 import de.mse.votee_backend.kontoverwaltung.domain.model.NutzerKonto;
+import de.mse.votee_backend.kontoverwaltung.domain.repository.NutzerKontoRepository;
 
 /**
  * Anwendungsservice für die Anmeldung mit Benutzername, Passwort und 5-stelligem 2FA-Einmalcode.

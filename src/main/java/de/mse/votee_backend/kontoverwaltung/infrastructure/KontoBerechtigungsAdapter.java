@@ -4,7 +4,7 @@ import java.util.Objects;
 
 import de.mse.votee_backend.abstimmungsverwaltung.application.BerechtigungsPruefung;
 import de.mse.votee_backend.abstimmungsverwaltung.domain.model.NutzerId;
-import de.mse.votee_backend.kontoverwaltung.application.NutzerKontoRepository;
+import de.mse.votee_backend.kontoverwaltung.domain.repository.NutzerKontoRepository;
 import de.mse.votee_backend.kontoverwaltung.domain.model.NutzerKonto;
 
 /**
