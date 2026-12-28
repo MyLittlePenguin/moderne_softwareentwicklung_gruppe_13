@@ -3,7 +3,6 @@ package de.mse.votee_backend;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.List;
 
 import io.helidon.config.Config;
 import io.helidon.dbclient.DbClient;

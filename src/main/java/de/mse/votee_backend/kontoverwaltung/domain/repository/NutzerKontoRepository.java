@@ -1,4 +1,4 @@
-package de.mse.votee_backend.kontoverwaltung.application;
+package de.mse.votee_backend.kontoverwaltung.domain.repository;
 
 import java.util.Optional;
 
