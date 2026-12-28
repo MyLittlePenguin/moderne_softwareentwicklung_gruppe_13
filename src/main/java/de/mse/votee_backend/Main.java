@@ -3,7 +3,6 @@ package de.mse.votee_backend;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.List;
 
 import io.helidon.config.Config;
 import io.helidon.dbclient.DbClient;
@@ -19,7 +18,7 @@ import de.mse.votee_backend.abstimmungsverwaltung.domain.repository.AbstimmungRe
 import de.mse.votee_backend.abstimmungsverwaltung.infrastructure.DatenbankInitialisierung;
 import de.mse.votee_backend.abstimmungsverwaltung.infrastructure.H2AbstimmungRepository;
 import de.mse.votee_backend.kontoverwaltung.application.AuthentifizierungsService;
-import de.mse.votee_backend.kontoverwaltung.application.NutzerKontoRepository;
+import de.mse.votee_backend.kontoverwaltung.domain.repository.NutzerKontoRepository;
 import de.mse.votee_backend.kontoverwaltung.application.PasswortHasher;
 import de.mse.votee_backend.kontoverwaltung.application.SessionStore;
 import de.mse.votee_backend.kontoverwaltung.application.ZweiFaktorPruefung;
@@ -55,28 +54,32 @@ public final class Main {
     }
 
     static void setup(WebServerConfig.Builder server, Config config, Clock clock) {
-        DbClient dbClient = DbClient.create(config.get("db"));
+        final var dbClient = DbClient.create(config.get("db"));
         DatenbankInitialisierung.initialisiere(dbClient);
 
-        AbstimmungRepository abstimmungRepository = new H2AbstimmungRepository(dbClient);
-        PasswortHasher passwortHasher = new Pbkdf2PasswortHasher();
-        NutzerKontoRepository kontoRepository = baueKonten(config.get("votee.auth"), passwortHasher);
-        ZweiFaktorPruefung zweiFaktorPruefung = new FesterCodeZweiFaktorPruefung();
+        final AbstimmungRepository abstimmungRepository = new H2AbstimmungRepository(dbClient);
+        final PasswortHasher passwortHasher = new Pbkdf2PasswortHasher();
+        final NutzerKontoRepository kontoRepository = baueKonten(config.get("votee.auth"), passwortHasher);
+        final ZweiFaktorPruefung zweiFaktorPruefung = new FesterCodeZweiFaktorPruefung();
 
-        AuthentifizierungsService authentifizierungsService =
+        final var authentifizierungsService =
                 new AuthentifizierungsService(kontoRepository, passwortHasher, zweiFaktorPruefung);
-        BerechtigungsPruefung berechtigungsPruefung = new KontoBerechtigungsAdapter(kontoRepository);
+        final BerechtigungsPruefung berechtigungsPruefung = new KontoBerechtigungsAdapter(kontoRepository);
 
-        long sessionMinuten = config.get("votee.auth.session-dauer-minuten")
+        final long sessionMinuten = config.get("votee.auth.session-dauer-minuten")
                 .asLong()
                 .orElse(STANDARD_SESSION_MINUTEN);
-        Duration sessionDauer = Duration.ofMinutes(sessionMinuten);
-        SessionStore sessionStore = new SessionStore(clock, sessionDauer);
+        final var sessionDauer = Duration.ofMinutes(sessionMinuten);
+        final var sessionStore = new SessionStore(clock, sessionDauer);
 
-        AbstimmungService abstimmungService =
-                new AbstimmungService(abstimmungRepository, berechtigungsPruefung, clock);
-        AbstimmungEingabeValidator validator = new AbstimmungEingabeValidator();
-        Templates templates = new Templates();
+        final var abstimmungService =
+                new AbstimmungService(
+                        abstimmungRepository,
+                        berechtigungsPruefung,
+                        clock
+                );
+        final var validator = new AbstimmungEingabeValidator();
+        final var templates = new Templates();
 
         server.routing(routing -> routing
                 .register("/", new StatischeDateienService())
@@ -88,14 +91,15 @@ public final class Main {
     }
 
     private static NutzerKontoRepository baueKonten(Config authConfig, PasswortHasher hasher) {
-        List<NutzerKonto> konten = new ArrayList<>();
+        final var konten = new ArrayList<NutzerKonto>();
 
-        String adminId = authConfig.get("admin.id").asString().orElse("admin-1");
-        String adminName = authConfig.get("admin.benutzername").asString().orElse("admin");
-        String adminPasswort = authConfig.get("admin.passwort").asString().orElse("admin-dev-password");
+        final var adminId = authConfig.get("admin.id").asString().orElse("admin-1");
+        final var adminName = authConfig.get("admin.benutzername").asString().orElse("admin");
+        final var adminPasswort = authConfig.get("admin.passwort").asString().orElse("admin-dev-password");
+
         konten.add(new NutzerKonto(adminId, adminName, hasher.hashe(adminPasswort), Rolle.ADMIN));
 
-        Config buergerConfig = authConfig.get("buerger");
+        final Config buergerConfig = authConfig.get("buerger");
         if (buergerConfig.exists()) {
             String buergerId = buergerConfig.get("id").asString().orElse("buerger-1");
             String buergerName = buergerConfig.get("benutzername").asString().orElse("buerger");

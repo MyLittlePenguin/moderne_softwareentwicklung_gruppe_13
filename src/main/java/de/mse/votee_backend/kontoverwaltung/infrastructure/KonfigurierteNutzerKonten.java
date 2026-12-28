@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-import de.mse.votee_backend.kontoverwaltung.application.NutzerKontoRepository;
+import de.mse.votee_backend.kontoverwaltung.domain.repository.NutzerKontoRepository;
 import de.mse.votee_backend.kontoverwaltung.domain.model.NutzerKonto;
 
 /**
