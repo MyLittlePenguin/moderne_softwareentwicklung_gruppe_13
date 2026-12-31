@@ -1,4 +1,4 @@
-package de.mse.votee_backend;
+package de.mse.votee_backend.shared.interfaces;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -14,13 +14,13 @@ import io.helidon.webserver.http.ServerResponse;
 /**
  * Liefert statische Ressourcen (wie das Stylesheet) aus dem Classpath aus.
  */
-class StatischeDateienService implements HttpService {
+public class StatischeDateienService implements HttpService {
 
     private static final String STYLE_RESSOURCE = "/static/css/style.css";
 
     private final String stylesheet;
 
-    StatischeDateienService() {
+    public StatischeDateienService() {
         this.stylesheet = ladeRessource(STYLE_RESSOURCE);
     }
 

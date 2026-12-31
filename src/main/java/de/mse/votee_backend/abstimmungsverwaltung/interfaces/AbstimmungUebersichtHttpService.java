@@ -1,4 +1,4 @@
-package de.mse.votee_backend;
+package de.mse.votee_backend.abstimmungsverwaltung.interfaces;
 
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
@@ -7,22 +7,23 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+import de.mse.votee_backend.abstimmungsverwaltung.application.AbstimmungService;
+import de.mse.votee_backend.abstimmungsverwaltung.domain.model.AbstimmOption;
+import de.mse.votee_backend.abstimmungsverwaltung.domain.model.Abstimmung;
+import de.mse.votee_backend.shared.interfaces.Session;
+import de.mse.votee_backend.shared.interfaces.SessionStore;
+import de.mse.votee_backend.shared.interfaces.HtmxHelfer;
+import de.mse.votee_backend.shared.interfaces.Templates;
 import io.helidon.http.Status;
 import io.helidon.webserver.http.HttpRules;
 import io.helidon.webserver.http.HttpService;
 import io.helidon.webserver.http.ServerRequest;
 import io.helidon.webserver.http.ServerResponse;
 
-import de.mse.votee_backend.abstimmungsverwaltung.application.AbstimmungService;
-import de.mse.votee_backend.abstimmungsverwaltung.domain.model.AbstimmOption;
-import de.mse.votee_backend.abstimmungsverwaltung.domain.model.Abstimmung;
-import de.mse.votee_backend.kontoverwaltung.application.Session;
-import de.mse.votee_backend.kontoverwaltung.application.SessionStore;
-
 /**
  * Liefert die Startseite mit der Übersicht aller Abstimmungen aus.
  */
-class PageService implements HttpService {
+public class AbstimmungUebersichtHttpService implements HttpService {
 
     private static final DateTimeFormatter DATUM_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
@@ -30,7 +31,7 @@ class PageService implements HttpService {
     private final AbstimmungService abstimmungService;
     private final SessionStore sessionStore;
 
-    PageService(Templates templates, AbstimmungService abstimmungService, SessionStore sessionStore) {
+    public AbstimmungUebersichtHttpService(Templates templates, AbstimmungService abstimmungService, SessionStore sessionStore) {
         this.templates = Objects.requireNonNull(templates, "Templates darf nicht null sein.");
         this.abstimmungService = Objects.requireNonNull(
                 abstimmungService, "AbstimmungService darf nicht null sein.");
@@ -45,7 +46,7 @@ class PageService implements HttpService {
     private void index(ServerRequest request, ServerResponse response) {
         Optional<Session> session = HtmxHelfer.aktuelleSession(request, sessionStore);
         List<AbstimmungAnsicht> abstimmungen = abstimmungService.findeAlle().stream()
-                .map(PageService::zuAnsicht)
+                .map(AbstimmungUebersichtHttpService::zuAnsicht)
                 .toList();
 
         Map<String, Object> model = new HashMap<>();

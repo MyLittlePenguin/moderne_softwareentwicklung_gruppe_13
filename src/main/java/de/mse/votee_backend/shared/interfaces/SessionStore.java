@@ -1,4 +1,4 @@
-package de.mse.votee_backend.kontoverwaltung.application;
+package de.mse.votee_backend.shared.interfaces;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -12,10 +12,9 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-import de.mse.votee_backend.kontoverwaltung.domain.model.NutzerKonto;
-
 /**
- * Serverseitiger In-Memory-Sitzungsspeicher mit kryptographisch sicheren Session-IDs und CSRF-Tokens.
+ * Serverseitiger In-Memory-Sitzungsspeicher mit kryptographisch sicheren
+ * Session-IDs und CSRF-Tokens.
  */
 public class SessionStore {
 
@@ -35,25 +34,37 @@ public class SessionStore {
     }
 
     /**
-     * Erzeugt und speichert eine neue Sitzung für ein erfolgreich authentifiziertes Konto.
+     * Erzeugt und speichert eine neue Sitzung für ein erfolgreich authentifiziertes
+     * Konto.
      *
      * @param konto das angemeldete Konto
      * @return die neu erzeugte {@link Session}
      */
-    public Session erzeugeSession(NutzerKonto konto) {
-        Objects.requireNonNull(konto, "NutzerKonto darf nicht null sein.");
+    public Session erzeugeSession(
+            String benutzerid,
+            String benutzername,
+            boolean istAdministrator) {
+        Objects.requireNonNull(benutzerid, "BenutzerId darf nicht null sein.");
+        Objects.requireNonNull(benutzername, "Benutzername darf nicht null sein.");
+        Objects.requireNonNull(istAdministrator, "IstAdministrator darf nicht null sein.");
         String sessionId = generiereToken();
         String csrfToken = generiereToken();
         Instant gueltigBis = clock.instant().plus(lebensdauer);
 
         Session session = new Session(
-                sessionId, konto.id(), konto.benutzername(), konto.rolle(), csrfToken, gueltigBis);
+                sessionId,
+                benutzerid,
+                benutzername,
+                istAdministrator,
+                csrfToken,
+                gueltigBis);
         sitzungen.put(sessionId, session);
         return session;
     }
 
     /**
-     * Liefert die gültige Sitzung zur gegebenen Session-ID. Abgelaufene Sitzungen werden verworfen.
+     * Liefert die gültige Sitzung zur gegebenen Session-ID. Abgelaufene Sitzungen
+     * werden verworfen.
      *
      * @param sessionId die Session-ID aus dem Cookie
      * @return die gültige Sitzung oder {@link Optional#empty()}
@@ -85,7 +96,8 @@ public class SessionStore {
     }
 
     /**
-     * Prüft ein übermitteltes CSRF-Token in konstanter Zeit gegen das Token der Sitzung.
+     * Prüft ein übermitteltes CSRF-Token in konstanter Zeit gegen das Token der
+     * Sitzung.
      *
      * @param session die aktive Sitzung
      * @param token   das übermittelte CSRF-Token

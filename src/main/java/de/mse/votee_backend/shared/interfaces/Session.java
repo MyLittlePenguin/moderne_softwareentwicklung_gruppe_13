@@ -1,9 +1,7 @@
-package de.mse.votee_backend.kontoverwaltung.application;
+package de.mse.votee_backend.shared.interfaces;
 
 import java.time.Instant;
 import java.util.Objects;
-
-import de.mse.votee_backend.kontoverwaltung.domain.model.Rolle;
 
 /**
  * Serverseitige Benutzersitzung inklusive CSRF-Token.
@@ -11,7 +9,7 @@ import de.mse.votee_backend.kontoverwaltung.domain.model.Rolle;
  * @param sessionId    kryptographisch zufällige Sitzungs-ID (für HttpOnly-Cookie)
  * @param nutzerId     ID des angemeldeten Kontos
  * @param benutzername Anmeldename des Kontos
- * @param rolle        Rolle des Kontos
+ * @param rollen        Rolle des Kontos
  * @param csrfToken    kryptographisch zufälliges CSRF-Token für Formular-/HTMX-Anfragen
  * @param gueltigBis   Ablaufzeitpunkt der Sitzung
  */
@@ -19,7 +17,7 @@ public record Session(
         String sessionId,
         String nutzerId,
         String benutzername,
-        Rolle rolle,
+        boolean istAdministrator,
         String csrfToken,
         Instant gueltigBis) {
 
@@ -27,18 +25,9 @@ public record Session(
         Objects.requireNonNull(sessionId, "Session-ID darf nicht null sein.");
         Objects.requireNonNull(nutzerId, "Nutzer-ID darf nicht null sein.");
         Objects.requireNonNull(benutzername, "Benutzername darf nicht null sein.");
-        Objects.requireNonNull(rolle, "Rolle darf nicht null sein.");
+        Objects.requireNonNull(istAdministrator, "IstAdministrator darf nicht null sein.");
         Objects.requireNonNull(csrfToken, "CSRF-Token darf nicht null sein.");
         Objects.requireNonNull(gueltigBis, "Ablaufzeitpunkt darf nicht null sein.");
-    }
-
-    /**
-     * Prüft, ob die angemeldete Person Administrator-Rechte besitzt.
-     *
-     * @return {@code true}, falls Rolle {@link Rolle#ADMIN} ist
-     */
-    public boolean istAdministrator() {
-        return rolle == Rolle.ADMIN;
     }
 
     /**
