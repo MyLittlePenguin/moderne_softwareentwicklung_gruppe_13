@@ -37,25 +37,24 @@ public class SessionStore {
      * Erzeugt und speichert eine neue Sitzung für ein erfolgreich authentifiziertes
      * Konto.
      *
-     * @param benutzerid       ID des angemeldeten Kontos
+     * @param nutzerid       ID des angemeldeten Kontos
      * @param benutzername     Anmeldename des Kontos
      * @param istAdministrator {@code true}, falls das angemeldete Konto Administrator-Rechte besitzt
      * @return die neu erzeugte {@link Session}
      */
     public Session erzeugeSession(
-            String benutzerid,
+            String nutzerid,
             String benutzername,
             boolean istAdministrator) {
-        Objects.requireNonNull(benutzerid, "BenutzerId darf nicht null sein.");
+        Objects.requireNonNull(nutzerid, "NutzerId darf nicht null sein.");
         Objects.requireNonNull(benutzername, "Benutzername darf nicht null sein.");
-        Objects.requireNonNull(istAdministrator, "IstAdministrator darf nicht null sein.");
         String sessionId = generiereToken();
         String csrfToken = generiereToken();
         Instant gueltigBis = clock.instant().plus(lebensdauer);
 
         Session session = new Session(
                 sessionId,
-                benutzerid,
+                nutzerid,
                 benutzername,
                 istAdministrator,
                 csrfToken,
