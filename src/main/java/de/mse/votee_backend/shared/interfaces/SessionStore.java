@@ -37,7 +37,9 @@ public class SessionStore {
      * Erzeugt und speichert eine neue Sitzung für ein erfolgreich authentifiziertes
      * Konto.
      *
-     * @param konto das angemeldete Konto
+     * @param benutzerid       ID des angemeldeten Kontos
+     * @param benutzername     Anmeldename des Kontos
+     * @param istAdministrator {@code true}, falls das angemeldete Konto Administrator-Rechte besitzt
      * @return die neu erzeugte {@link Session}
      */
     public Session erzeugeSession(

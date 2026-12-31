@@ -6,7 +6,7 @@
 
 ## Technologie-Stack
 
-- **Webserver & Routing:** Helidon SE 27 (`Main`, `PageService`, `AuthHttpService`, `AbstimmungHttpService`, `StatischeDateienService`)
+- **Webserver & Routing:** Helidon SE 27 (`Main`, `AbstimmungUebersichtHttpService`, `AuthHttpService`, `AbstimmungHttpService`, `StatischeDateienService`)
 - **UI:** [Thymeleaf](https://www.thymeleaf.org) (`src/main/resources/templates/`) + **htmx 4** + eigenes CSS-Stylesheet (`src/main/resources/static/css/style.css`)
 - **Datenbank:** H2 über den Helidon DB Client (JDBC + HikariCP), Schema in `src/main/resources/schema.sql` (automatische, idempotente Initialisierung beim Start über `DatenbankInitialisierung`)
 - **Qualitätssicherung & Metriken:** JUnit 5, Helidon `@ServerTest`, Checkstyle (`checkstyle.xml`), JaCoCo 0.8.16, PMD/CPD 7.29 (`pmd-ruleset.xml`) sowie das lokale Auswertungsskript `scripts/check-metrics.sh`
@@ -24,12 +24,17 @@
   - `domain.repository`: Port `AbstimmungRepository`
   - `application`: `AbstimmungService`, `ErstelleAbstimmungBefehl`, `AbstimmungEingabeValidator`, Port `BerechtigungsPruefung`, `KeineBerechtigungException`
   - `infrastructure`: `H2AbstimmungRepository`, `DatenbankInitialisierung`
+  - `interfaces`: `AbstimmungHttpService`, `AbstimmungUebersichtHttpService`
 - `de.mse.votee_backend.kontoverwaltung`
   - `domain.model`: `NutzerKonto`, `Rolle` (`ADMIN`, `BUERGER`), `EinmalCode`
-  - `application`: `AuthentifizierungsService`, `Session`, `SessionStore`, Ports `NutzerKontoRepository`, `PasswortHasher`, `ZweiFaktorPruefung`
+  - `domain.repository`: Port `NutzerKontoRepository`
+  - `application`: `AuthentifizierungsService`, Ports `PasswortHasher`, `ZweiFaktorPruefung`
   - `infrastructure`: `Pbkdf2PasswortHasher`, `FesterCodeZweiFaktorPruefung`, `KonfigurierteNutzerKonten`, `KontoBerechtigungsAdapter`
+  - `interfaces`: `AuthHttpService`
+- `de.mse.votee_backend.shared`
+  - `interfaces`: `Session`, `SessionStore`, `HtmxHelfer`, `Templates`, `StatischeDateienService`
 - `de.mse.votee_backend`
-  - Composition Root (`Main`) und HTTP-/Template-Adapter (`PageService`, `AuthHttpService`, `AbstimmungHttpService`, `StatischeDateienService`, `Templates`, `HtmxHelfer`)
+  - Composition Root (`Main`)
 
 ## Projekt bauen und testen
 
@@ -86,12 +91,14 @@ Schritte:
 Die Testsuite in `src/test/java/de/mse/votee_backend/` umfasst aktuell 255 Tests:
 
 - **Domäne & Validierung (`abstimmungsverwaltung`):** `AbstimmungTest`, `AbstimmungIdTest`, `TitelTest`, `AbstimmungszeitraumTest`, `AbstimmOptionTest`, `NutzerIdTest`, `AbstimmungsregelVerletztExceptionTest`, `AbstimmungEingabeValidatorTest`, `KeineBerechtigungExceptionTest`
-- **Persistenz & Anwendungsservice:** `H2AbstimmungRepositoryTest`, `AbstimmungServiceTest` (gegen isolierte H2-In-Memory-DBs mit injizierter `Clock`)
-- **Kontoverwaltung & Sicherheit (`kontoverwaltung`):** `EinmalCodeTest`, `Pbkdf2PasswortHasherTest`, `FesterCodeZweiFaktorPruefungTest`, `AuthentifizierungsServiceTest`, `SessionStoreTest`
+- **Persistenz & Anwendungsservice (`abstimmungsverwaltung`):** `H2AbstimmungRepositoryTest`, `AbstimmungServiceTest` (gegen isolierte H2-In-Memory-DBs mit injizierter `Clock`)
+- **Kontoverwaltung & Sicherheit (`kontoverwaltung`):** `EinmalCodeTest`, `Pbkdf2PasswortHasherTest`, `FesterCodeZweiFaktorPruefungTest`, `AuthentifizierungsServiceTest`
+- **Gemeinsame Schnittstellen (`shared.interfaces`):**
+  - `SessionStoreTest` prüft serverseitige Session-Erzeugung, Ablaufzeit, Logout und CSRF-Token-Validierung
+  - `TemplatesTest` prüft Voll- und Fragment-Rendering (`render` / `renderFragment`)
 - **Web- & HTTP-Integration (`@ServerTest`):**
   - `MainTest` prüft Startseite (`/`), Stylesheet (`/css/style.css`) und `404` bei unbekannten Pfaden
-  - `TemplatesTest` prüft Voll- und Fragment-Rendering (`render` / `renderFragment`)
-  - `AbstimmungErstellenHttpTest` prüft Login mit 5-stelligem 2FA-Code, Session-Cookies, CSRF-Schutz, Rollenprüfung (`401`/`403`), htmx-4-Fehlerfragmente (`422`), Abstimmungserstellung inkl. Sortierung nach Enddatum sowie Logout
+  - `AbstimmungErstellenHttpTest` (`abstimmungsverwaltung.interfaces`) prüft Login mit 5-stelligem 2FA-Code, Session-Cookies, CSRF-Schutz, Rollenprüfung (`401`/`403`), htmx-4-Fehlerfragmente (`422`), Abstimmungserstellung inkl. Sortierung nach Enddatum sowie Logout
 
 ## Weitere Dokumentation
 

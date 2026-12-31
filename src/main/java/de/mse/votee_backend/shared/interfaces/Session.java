@@ -6,12 +6,12 @@ import java.util.Objects;
 /**
  * Serverseitige Benutzersitzung inklusive CSRF-Token.
  *
- * @param sessionId    kryptographisch zufällige Sitzungs-ID (für HttpOnly-Cookie)
- * @param nutzerId     ID des angemeldeten Kontos
- * @param benutzername Anmeldename des Kontos
- * @param rollen        Rolle des Kontos
- * @param csrfToken    kryptographisch zufälliges CSRF-Token für Formular-/HTMX-Anfragen
- * @param gueltigBis   Ablaufzeitpunkt der Sitzung
+ * @param sessionId        kryptographisch zufällige Sitzungs-ID (für HttpOnly-Cookie)
+ * @param nutzerId         ID des angemeldeten Kontos
+ * @param benutzername     Anmeldename des Kontos
+ * @param istAdministrator {@code true}, falls das angemeldete Konto Administrator-Rechte besitzt
+ * @param csrfToken        kryptographisch zufälliges CSRF-Token für Formular-/HTMX-Anfragen
+ * @param gueltigBis       Ablaufzeitpunkt der Sitzung
  */
 public record Session(
         String sessionId,
