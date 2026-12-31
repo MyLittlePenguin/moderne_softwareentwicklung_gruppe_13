@@ -22,9 +22,9 @@ import org.junit.jupiter.api.Test;
 @DisplayName("SessionStore")
 class SessionStoreTest {
 
-    private static final String benutzerid = "admin-1";
-    private static final String benutzername = "admin";
-    private static final boolean benutzerIstAdministrator = true;
+    private static final String BENUTZERID = "admin-1";
+    private static final String BENUTZERNAME = "admin";
+    private static final boolean BENUTZER_IST_ADMINISTRATOR = true;
 
     @Test
     @DisplayName("Erzeugt eindeutige Sessions mit CSRF-Token und findet gültige Sessions")
@@ -33,13 +33,13 @@ class SessionStoreTest {
         SessionStore store = new SessionStore(clock, Duration.ofMinutes(30));
 
         Session session1 = store.erzeugeSession(
-                benutzerid,
-                benutzername,
-                benutzerIstAdministrator);
+                BENUTZERID,
+                BENUTZERNAME,
+                BENUTZER_IST_ADMINISTRATOR);
         Session session2 = store.erzeugeSession(
-                benutzerid,
-                benutzername,
-                benutzerIstAdministrator);
+                BENUTZERID,
+                BENUTZERNAME,
+                BENUTZER_IST_ADMINISTRATOR);
 
         assertNotNull(session1.sessionId());
         assertNotNull(session1.csrfToken());
@@ -75,9 +75,9 @@ class SessionStoreTest {
 
         SessionStore store = new SessionStore(beweglicheClock, Duration.ofMinutes(30));
         Session session = store.erzeugeSession(
-                benutzerid,
-                benutzername,
-                benutzerIstAdministrator);
+                BENUTZERID,
+                BENUTZERNAME,
+                BENUTZER_IST_ADMINISTRATOR);
 
         jetzt.set(Instant.parse("2027-01-15T10:29:59Z"));
         assertTrue(store.findeGueltigeSession(session.sessionId()).isPresent());
@@ -92,9 +92,9 @@ class SessionStoreTest {
         Clock clock = Clock.fixed(Instant.parse("2027-01-15T10:00:00Z"), ZoneId.of("UTC"));
         SessionStore store = new SessionStore(clock, Duration.ofMinutes(30));
         Session session = store.erzeugeSession(
-                benutzerid,
-                benutzername,
-                benutzerIstAdministrator);
+                BENUTZERID,
+                BENUTZERNAME,
+                BENUTZER_IST_ADMINISTRATOR);
 
         store.entferneSession(session.sessionId());
 
@@ -108,9 +108,9 @@ class SessionStoreTest {
         Clock clock = Clock.fixed(Instant.parse("2027-01-15T10:00:00Z"), ZoneId.of("UTC"));
         SessionStore store = new SessionStore(clock, Duration.ofMinutes(30));
         Session session = store.erzeugeSession(
-                benutzerid,
-                benutzername,
-                benutzerIstAdministrator);
+                BENUTZERID,
+                BENUTZERNAME,
+                BENUTZER_IST_ADMINISTRATOR);
 
         assertTrue(store.pruefeCsrfToken(session, session.csrfToken()));
         assertFalse(store.pruefeCsrfToken(session, "falsches-token"));

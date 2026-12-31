@@ -31,7 +31,10 @@ public class AbstimmungUebersichtHttpService implements HttpService {
     private final AbstimmungService abstimmungService;
     private final SessionStore sessionStore;
 
-    public AbstimmungUebersichtHttpService(Templates templates, AbstimmungService abstimmungService, SessionStore sessionStore) {
+    public AbstimmungUebersichtHttpService(
+            Templates templates,
+            AbstimmungService abstimmungService,
+            SessionStore sessionStore) {
         this.templates = Objects.requireNonNull(templates, "Templates darf nicht null sein.");
         this.abstimmungService = Objects.requireNonNull(
                 abstimmungService, "AbstimmungService darf nicht null sein.");
