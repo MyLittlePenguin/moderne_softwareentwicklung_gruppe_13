@@ -1,4 +1,4 @@
-package de.mse.votee_backend;
+package de.mse.votee_backend.kontoverwaltung.interfaces;
 
 import java.time.Duration;
 import java.util.HashMap;
@@ -15,21 +15,23 @@ import io.helidon.webserver.http.ServerRequest;
 import io.helidon.webserver.http.ServerResponse;
 
 import de.mse.votee_backend.kontoverwaltung.application.AuthentifizierungsService;
-import de.mse.votee_backend.kontoverwaltung.application.Session;
-import de.mse.votee_backend.kontoverwaltung.application.SessionStore;
+import de.mse.votee_backend.shared.interfaces.Session;
+import de.mse.votee_backend.shared.interfaces.SessionStore;
 import de.mse.votee_backend.kontoverwaltung.domain.model.NutzerKonto;
+import de.mse.votee_backend.shared.interfaces.HtmxHelfer;
+import de.mse.votee_backend.shared.interfaces.Templates;
 
 /**
  * HTTP-Adapter für Anmeldung (Passwort + 5-stelliger 2FA-Einmalcode) und Abmeldung.
  */
-class AuthHttpService implements HttpService {
+public class AuthHttpService implements HttpService {
 
     private final Templates templates;
     private final AuthentifizierungsService authentifizierungsService;
     private final SessionStore sessionStore;
     private final Duration sessionDauer;
 
-    AuthHttpService(Templates templates,
+    public AuthHttpService(Templates templates,
                     AuthentifizierungsService authentifizierungsService,
                     SessionStore sessionStore,
                     Duration sessionDauer) {
@@ -79,7 +81,12 @@ class AuthHttpService implements HttpService {
             return;
         }
 
-        Session session = sessionStore.erzeugeSession(konto.get());
+        final var unwrapped_konto = konto.get();
+        Session session = sessionStore.erzeugeSession(
+                unwrapped_konto.id(),
+                unwrapped_konto.benutzername(),
+                unwrapped_konto.istAdministrator()
+                );
         HtmxHelfer.setzeSessionCookie(response, session, sessionDauer);
         HtmxHelfer.weiterleiten(request, response, "/");
     }

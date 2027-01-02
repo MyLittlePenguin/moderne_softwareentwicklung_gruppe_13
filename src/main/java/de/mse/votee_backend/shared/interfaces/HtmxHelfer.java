@@ -1,4 +1,4 @@
-package de.mse.votee_backend;
+package de.mse.votee_backend.shared.interfaces;
 
 import java.net.URI;
 import java.time.Duration;
@@ -12,35 +12,32 @@ import io.helidon.http.Status;
 import io.helidon.webserver.http.ServerRequest;
 import io.helidon.webserver.http.ServerResponse;
 
-import de.mse.votee_backend.kontoverwaltung.application.Session;
-import de.mse.votee_backend.kontoverwaltung.application.SessionStore;
-
 /**
  * Gemeinsame Hilfsmethoden für htmx 4, Session-Cookies und CSRF-Prüfung.
  */
-final class HtmxHelfer {
+public final class HtmxHelfer {
 
-    static final HeaderName HX_REQUEST = HeaderNames.create("HX-Request");
-    static final HeaderName HX_REDIRECT = HeaderNames.create("HX-Redirect");
-    static final HeaderName X_CSRF_TOKEN = HeaderNames.create("X-CSRF-Token");
-    static final String SESSION_COOKIE = "votee_session";
-    static final String CSRF_FELD = "_csrf";
+    public static final HeaderName HX_REQUEST = HeaderNames.create("HX-Request");
+    public static final HeaderName HX_REDIRECT = HeaderNames.create("HX-Redirect");
+    public static final HeaderName X_CSRF_TOKEN = HeaderNames.create("X-CSRF-Token");
+    public static final String SESSION_COOKIE = "votee_session";
+    public static final String CSRF_FELD = "_csrf";
 
     private HtmxHelfer() {
     }
 
-    static boolean istHtmxAnfrage(ServerRequest request) {
+    public static boolean istHtmxAnfrage(ServerRequest request) {
         return "true".equalsIgnoreCase(request.headers().first(HX_REQUEST).orElse(""));
     }
 
-    static Optional<Session> aktuelleSession(ServerRequest request, SessionStore sessionStore) {
+    public static Optional<Session> aktuelleSession(ServerRequest request, SessionStore sessionStore) {
         return request.headers().cookies()
                 .first(SESSION_COOKIE)
                 .asOptional()
                 .flatMap(sessionStore::findeGueltigeSession);
     }
 
-    static boolean istGueltigesCsrf(ServerRequest request,
+    public static boolean istGueltigesCsrf(ServerRequest request,
                                     Parameters formParams,
                                     Session session,
                                     SessionStore sessionStore) {
@@ -52,21 +49,21 @@ final class HtmxHelfer {
         return sessionStore.pruefeCsrfToken(session, formToken);
     }
 
-    static String csrfHeadersJson(Session session) {
+    public static String csrfHeadersJson(Session session) {
         if (session == null) {
             return null;
         }
         return "{\"X-CSRF-Token\":\"" + session.csrfToken() + "\"}";
     }
 
-    static void sendeHtml(ServerResponse response, Status status, String html) {
+    public static void sendeHtml(ServerResponse response, Status status, String html) {
         response.status(status);
         response.header(HeaderNames.CONTENT_TYPE, "text/html; charset=UTF-8");
         response.header(HeaderNames.VARY, "HX-Request");
         response.send(html);
     }
 
-    static void weiterleiten(ServerRequest request, ServerResponse response, String ziel) {
+    public static void weiterleiten(ServerRequest request, ServerResponse response, String ziel) {
         response.header(HeaderNames.VARY, "HX-Request");
         if (istHtmxAnfrage(request)) {
             response.status(Status.NO_CONTENT_204);
@@ -79,7 +76,7 @@ final class HtmxHelfer {
         response.send();
     }
 
-    static void sendeUnangemeldet(ServerRequest request, ServerResponse response) {
+    public static void sendeUnangemeldet(ServerRequest request, ServerResponse response) {
         response.status(Status.UNAUTHORIZED_401);
         response.header(HeaderNames.CONTENT_TYPE, "text/html; charset=UTF-8");
         response.header(HeaderNames.VARY, "HX-Request");
@@ -89,11 +86,11 @@ final class HtmxHelfer {
         response.send("<p>Anmeldung erforderlich. <a href=\"/login\">Zur Anmeldung</a></p>");
     }
 
-    static void sendeVerboten(ServerResponse response, String meldung) {
+    public static void sendeVerboten(ServerResponse response, String meldung) {
         sendeHtml(response, Status.FORBIDDEN_403, "<p class=\"fehler\">" + meldung + "</p>");
     }
 
-    static void setzeSessionCookie(ServerResponse response, Session session, Duration maxAge) {
+    public static void setzeSessionCookie(ServerResponse response, Session session, Duration maxAge) {
         SetCookie cookie = SetCookie.builder(SESSION_COOKIE, session.sessionId())
                 .httpOnly(true)
                 .sameSite(SetCookie.SameSite.LAX)
@@ -103,7 +100,7 @@ final class HtmxHelfer {
         response.headers().addCookie(cookie);
     }
 
-    static void loescheSessionCookie(ServerResponse response) {
+    public static void loescheSessionCookie(ServerResponse response) {
         SetCookie cookie = SetCookie.builder(SESSION_COOKIE, "")
                 .httpOnly(true)
                 .sameSite(SetCookie.SameSite.LAX)

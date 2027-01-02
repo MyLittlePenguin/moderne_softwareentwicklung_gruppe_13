@@ -1,4 +1,4 @@
-package de.mse.votee_backend;
+package de.mse.votee_backend.abstimmungsverwaltung.interfaces;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -9,6 +9,16 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+import de.mse.votee_backend.abstimmungsverwaltung.application.AbstimmungEingabeValidator;
+import de.mse.votee_backend.abstimmungsverwaltung.application.AbstimmungService;
+import de.mse.votee_backend.abstimmungsverwaltung.application.ErstelleAbstimmungBefehl;
+import de.mse.votee_backend.abstimmungsverwaltung.application.KeineBerechtigungException;
+import de.mse.votee_backend.abstimmungsverwaltung.domain.model.AbstimmungsregelVerletztException;
+import de.mse.votee_backend.abstimmungsverwaltung.domain.model.NutzerId;
+import de.mse.votee_backend.shared.interfaces.Session;
+import de.mse.votee_backend.shared.interfaces.SessionStore;
+import de.mse.votee_backend.shared.interfaces.HtmxHelfer;
+import de.mse.votee_backend.shared.interfaces.Templates;
 import io.helidon.common.media.type.MediaTypes;
 import io.helidon.common.parameters.Parameters;
 import io.helidon.http.Status;
@@ -17,19 +27,10 @@ import io.helidon.webserver.http.HttpService;
 import io.helidon.webserver.http.ServerRequest;
 import io.helidon.webserver.http.ServerResponse;
 
-import de.mse.votee_backend.abstimmungsverwaltung.application.AbstimmungEingabeValidator;
-import de.mse.votee_backend.abstimmungsverwaltung.application.AbstimmungService;
-import de.mse.votee_backend.abstimmungsverwaltung.application.ErstelleAbstimmungBefehl;
-import de.mse.votee_backend.abstimmungsverwaltung.application.KeineBerechtigungException;
-import de.mse.votee_backend.abstimmungsverwaltung.domain.model.AbstimmungsregelVerletztException;
-import de.mse.votee_backend.abstimmungsverwaltung.domain.model.NutzerId;
-import de.mse.votee_backend.kontoverwaltung.application.Session;
-import de.mse.votee_backend.kontoverwaltung.application.SessionStore;
-
 /**
  * HTTP-Adapter (Thymeleaf + htmx 4) zum Erstellen von Abstimmungen durch Administrator:innen.
  */
-class AbstimmungHttpService implements HttpService {
+public class AbstimmungHttpService implements HttpService {
 
     private static final DateTimeFormatter DATETIME_LOCAL_FORMAT =
             DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
@@ -39,7 +40,7 @@ class AbstimmungHttpService implements HttpService {
     private final AbstimmungEingabeValidator validator;
     private final SessionStore sessionStore;
 
-    AbstimmungHttpService(Templates templates,
+    public AbstimmungHttpService(Templates templates,
                           AbstimmungService abstimmungService,
                           AbstimmungEingabeValidator validator,
                           SessionStore sessionStore) {

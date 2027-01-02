@@ -1,4 +1,4 @@
-package de.mse.votee_backend;
+package de.mse.votee_backend.shared.interfaces;
 
 import java.util.Locale;
 import java.util.Map;

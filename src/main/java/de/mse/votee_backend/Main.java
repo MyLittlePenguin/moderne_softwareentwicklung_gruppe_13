@@ -4,30 +4,34 @@ import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
 
-import io.helidon.config.Config;
-import io.helidon.dbclient.DbClient;
-import io.helidon.logging.common.LogConfig;
-import io.helidon.service.registry.Services;
-import io.helidon.webserver.WebServer;
-import io.helidon.webserver.WebServerConfig;
-
 import de.mse.votee_backend.abstimmungsverwaltung.application.AbstimmungEingabeValidator;
 import de.mse.votee_backend.abstimmungsverwaltung.application.AbstimmungService;
 import de.mse.votee_backend.abstimmungsverwaltung.application.BerechtigungsPruefung;
 import de.mse.votee_backend.abstimmungsverwaltung.domain.repository.AbstimmungRepository;
 import de.mse.votee_backend.abstimmungsverwaltung.infrastructure.DatenbankInitialisierung;
 import de.mse.votee_backend.abstimmungsverwaltung.infrastructure.H2AbstimmungRepository;
+import de.mse.votee_backend.abstimmungsverwaltung.interfaces.AbstimmungHttpService;
+import de.mse.votee_backend.abstimmungsverwaltung.interfaces.AbstimmungUebersichtHttpService;
 import de.mse.votee_backend.kontoverwaltung.application.AuthentifizierungsService;
-import de.mse.votee_backend.kontoverwaltung.domain.repository.NutzerKontoRepository;
 import de.mse.votee_backend.kontoverwaltung.application.PasswortHasher;
-import de.mse.votee_backend.kontoverwaltung.application.SessionStore;
 import de.mse.votee_backend.kontoverwaltung.application.ZweiFaktorPruefung;
 import de.mse.votee_backend.kontoverwaltung.domain.model.NutzerKonto;
 import de.mse.votee_backend.kontoverwaltung.domain.model.Rolle;
+import de.mse.votee_backend.kontoverwaltung.domain.repository.NutzerKontoRepository;
 import de.mse.votee_backend.kontoverwaltung.infrastructure.FesterCodeZweiFaktorPruefung;
 import de.mse.votee_backend.kontoverwaltung.infrastructure.KonfigurierteNutzerKonten;
 import de.mse.votee_backend.kontoverwaltung.infrastructure.KontoBerechtigungsAdapter;
 import de.mse.votee_backend.kontoverwaltung.infrastructure.Pbkdf2PasswortHasher;
+import de.mse.votee_backend.kontoverwaltung.interfaces.AuthHttpService;
+import de.mse.votee_backend.shared.interfaces.SessionStore;
+import de.mse.votee_backend.shared.interfaces.StatischeDateienService;
+import de.mse.votee_backend.shared.interfaces.Templates;
+import io.helidon.config.Config;
+import io.helidon.dbclient.DbClient;
+import io.helidon.logging.common.LogConfig;
+import io.helidon.service.registry.Services;
+import io.helidon.webserver.WebServer;
+import io.helidon.webserver.WebServerConfig;
 
 public final class Main {
 
@@ -53,7 +57,7 @@ public final class Main {
         setup(server, config, Clock.systemDefaultZone());
     }
 
-    static void setup(WebServerConfig.Builder server, Config config, Clock clock) {
+    public static void setup(WebServerConfig.Builder server, Config config, Clock clock) {
         final var dbClient = DbClient.create(config.get("db"));
         DatenbankInitialisierung.initialisiere(dbClient);
 
@@ -83,7 +87,7 @@ public final class Main {
 
         server.routing(routing -> routing
                 .register("/", new StatischeDateienService())
-                .register("/", new PageService(templates, abstimmungService, sessionStore))
+                .register("/", new AbstimmungUebersichtHttpService(templates, abstimmungService, sessionStore))
                 .register("/", new AuthHttpService(
                         templates, authentifizierungsService, sessionStore, sessionDauer))
                 .register("/", new AbstimmungHttpService(
